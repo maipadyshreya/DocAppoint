@@ -241,6 +241,11 @@ public class AiController {
 
         return "Cancellation prepared. Please confirm before proceeding.";
     }
+    @GetMapping("/pending")
+    public boolean hasPendingAction(HttpSession session) {
+        requireLogin(session);
+        return session.getAttribute(PENDING_KEY) != null;
+    }
 
     @PostMapping("/confirm")
     public String confirm(

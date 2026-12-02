@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Appointments</title>
+    <link rel="icon" href="data:,">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
@@ -32,6 +33,73 @@
 
     <div id="message" role="status" aria-live="polite"></div>
 
+    <!-- AI Appointment Assistant -->
+    <div id="aiSection" class="card mb-4 d-none">
+        <div class="card-body">
+
+            <h5>AI Appointment Assistant</h5>
+
+            <p class="text-muted">
+                Book appointments, check availability,
+                cancel appointments, or ask clinic questions.
+            </p>
+
+            <div id="aiChatHistory"
+                 class="border rounded bg-light p-3 mb-3"
+                 style="height: 250px; overflow-y: auto;
+                    white-space: pre-wrap;"
+                 aria-live="polite">
+            </div>
+
+            <div class="input-group mb-3">
+                <input type="text"
+                       id="aiMessage"
+                       class="form-control"
+                       placeholder="Ask the AI assistant...">
+
+                <button id="aiSendBtn"
+                        class="btn btn-primary">
+                    Send
+                </button>
+            </div>
+
+            <div id="aiConfirmation" class="d-none">
+                <button id="aiConfirmBtn"
+                        class="btn btn-success">
+                    Confirm
+                </button>
+
+                <button id="aiRejectBtn"
+                        class="btn btn-danger">
+                    Reject
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!--  AI Appointment Reminders -->
+    <div id="aiReminderSection" class="card mb-4 d-none">
+        <div class="card-body">
+
+            <h5>AI Appointment Reminders</h5>
+
+            <p class="text-muted">
+                Generate AI reminders for upcoming appointments.
+            </p>
+
+            <button id="aiReminderBtn"
+                    class="btn btn-primary">
+                Generate AI Reminders
+            </button>
+
+            <div id="aiReminderResult"
+                 class="mt-3"
+                 role="status">
+            </div>
+
+        </div>
+    </div>
     <!-- Doctor: Create Availability -->
     <div id="doctorSection" class="card mb-4 d-none">
         <div class="card-body">
@@ -161,6 +229,8 @@
                 "Logged in as " + (session.name || currentRole);
 
             if (currentRole === "Doctor") {
+            document.getElementById("aiReminderSection")
+                    .classList.remove("d-none");
                 document.getElementById("pageTitle").textContent =
                     "Doctor Dashboard";
                 document.getElementById("doctorSection")
@@ -173,6 +243,8 @@
 
 await loadDoctorSlots();
             } else if (currentRole === "Patient") {
+            document.getElementById("aiSection")
+                    .classList.remove("d-none");
                 document.getElementById("pageTitle").textContent =
                     "My Appointments";
                 document.getElementById("personHeading").textContent =
@@ -432,7 +504,202 @@ await loadDoctorSlots();
             showMessage("Unable to log out.", "danger");
         }
     });
+//  AI Chat Assistant
 
+function addChatMessage(sender, text) {
+    const history = document.getElementById("aiChatHistory");
+
+    const entry = document.createElement("div");
+    entry.className = "mb-3";
+
+    const name = document.createElement("strong");
+    name.textContent = sender + ": ";
+
+    const content = document.createElement("span");
+    content.textContent = text;
+
+    entry.appendChild(name);
+    entry.appendChild(content);
+
+    history.appendChild(entry);
+    history.scrollTop = history.scrollHeight;
+}
+async function checkPendingAction() {
+    const confirmation = document.getElementById("aiConfirmation");
+
+    confirmation.classList.add("d-none");
+
+    try {
+        const response = await fetch("/api/ai/pending", {
+            credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+            return;
+        }
+
+        const pending = await response.json();
+
+        confirmation.classList.toggle("d-none", !pending);
+
+    } catch (error) {
+        console.error("Unable to check pending action.", error);
+    }
+}
+async function sendAiMessage() {
+    const input = document.getElementById("aiMessage");
+    const button = document.getElementById("aiSendBtn");
+    const question = input.value.trim();
+
+    if (!question || button.disabled) {
+        return;
+    }
+
+    addChatMessage("You", question);
+
+    input.value = "";
+    button.disabled = true;
+    button.textContent = "Thinking...";
+
+    try {
+        const response = await fetch("/api/ai/chat", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "text/plain"
+            },
+            body: question
+        });
+
+        const result = await response.text();
+
+        if (!response.ok) {
+            addChatMessage("Error", result);
+            return;
+        }
+
+        addChatMessage("AI Assistant", result);
+        await checkPendingAction();
+
+    } catch (error) {
+        addChatMessage("Error", "Unable to connect to AI.");
+    } finally {
+        button.disabled = false;
+        button.textContent = "Send";
+        input.focus();
+    }
+}
+
+document.getElementById("aiSendBtn")
+    .addEventListener("click", sendAiMessage);
+
+document.getElementById("aiMessage")
+    .addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            sendAiMessage();
+        }
+    });
+    // AI Appointment Reminders
+
+document.getElementById("aiReminderBtn")
+    .addEventListener("click", async function() {
+
+        const button = document.getElementById("aiReminderBtn");
+        const result = document.getElementById("aiReminderResult");
+
+        button.disabled = true;
+        document.getElementById("aiConfirmation")
+                .classList.add("d-none");
+        button.textContent = "Generating...";
+
+        result.textContent = "Processing appointment reminders...";
+        result.className = "alert alert-info mt-3";
+
+        try {
+            const response = await fetch("/api/ai/reminders/trigger", {
+                method: "POST",
+                credentials: "same-origin"
+            });
+
+            const text = await response.text();
+
+            result.textContent = text;
+
+            result.className = response.ok
+                ? "alert alert-success mt-3"
+                : "alert alert-danger mt-3";
+
+        } catch (error) {
+            result.textContent = "Unable to generate reminders.";
+            result.className = "alert alert-danger mt-3";
+
+        } finally {
+            button.disabled = false;
+            button.textContent = "Generate AI Reminders";
+        }
+    });
+    // AI Appointment Confirmation
+
+async function confirmAiAction(approved) {
+
+    const confirmBtn = document.getElementById("aiConfirmBtn");
+    const rejectBtn = document.getElementById("aiRejectBtn");
+    const sendBtn = document.getElementById("aiSendBtn");
+
+    if (sendBtn.disabled || confirmBtn.disabled) {
+        return;
+    }
+
+    confirmBtn.disabled = true;
+    rejectBtn.disabled = true;
+    sendBtn.disabled = true;
+
+    try {
+        const response = await fetch(
+            "/api/ai/confirm?approved=" + approved,
+            {
+                method: "POST",
+                credentials: "same-origin"
+            }
+        );
+
+        const result = await response.text();
+
+        if (!response.ok) {
+            addChatMessage("Error", result);
+            return;
+        }
+
+        addChatMessage("AI Assistant", result);
+
+        await loadAppointments();
+
+    } catch (error) {
+        addChatMessage(
+            "Error",
+            "Unable to process confirmation."
+        );
+
+    } finally {
+        document.getElementById("aiConfirmation")
+            .classList.add("d-none");
+
+        confirmBtn.disabled = false;
+        rejectBtn.disabled = false;
+        sendBtn.disabled = false;
+    }
+}
+
+document.getElementById("aiConfirmBtn")
+    .addEventListener("click", function() {
+        confirmAiAction(true);
+    });
+
+document.getElementById("aiRejectBtn")
+    .addEventListener("click", function() {
+        confirmAiAction(false);
+    });
     loadDashboard();
 </script>
 
