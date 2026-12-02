@@ -39,6 +39,8 @@ jobs:
           mysql -h 127.0.0.1 -uroot -prootpassword doctor_appointment < src/main/resources/seed.sql
 
       - name: Build and test
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: mvn -B verify
         env:
           SPRING_DATASOURCE_URL: jdbc:mysql://localhost:3306/doctor_appointment
