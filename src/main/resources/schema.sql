@@ -1,4 +1,4 @@
--- MySQL dump 10.13  Distrib 9.3.0, for macos15 (x86_64)
+-- MySQL dump 10.13  Distrib 8.0.30, for macos12 (x86_64)
 --
 -- Host: 127.0.0.1    Database: doctor_appointment
 -- ------------------------------------------------------
@@ -30,6 +30,7 @@ CREATE TABLE `appointments` (
   `status` varchar(30) NOT NULL DEFAULT 'SCHEDULED',
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `active_slot_id` int GENERATED ALWAYS AS ((case when (`status` in (_utf8mb4'SCHEDULED',_utf8mb4'BOOKED')) then `avail_id` else NULL end)) STORED,
+  `description` varchar(500) DEFAULT NULL,
   PRIMARY KEY (`appointment_id`),
   UNIQUE KEY `uq_active_appointment_slot` (`active_slot_id`),
   KEY `fk_appointment_user` (`user_id`),
@@ -38,7 +39,7 @@ CREATE TABLE `appointments` (
   CONSTRAINT `fk_appointment_service` FOREIGN KEY (`service_id`) REFERENCES `services` (`service_id`),
   CONSTRAINT `fk_appointment_slot` FOREIGN KEY (`avail_id`) REFERENCES `availability_slots` (`avail_id`),
   CONSTRAINT `fk_appointment_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=41 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -62,7 +63,7 @@ CREATE TABLE `availability_slots` (
   CONSTRAINT `fk_availability_service` FOREIGN KEY (`service_id`) REFERENCES `services` (`service_id`),
   CONSTRAINT `fk_slot_doctor` FOREIGN KEY (`dr_id`) REFERENCES `doctors` (`dr_id`),
   CONSTRAINT `chk_slot_time` CHECK ((`end_time` > `start_time`))
-) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=65 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -130,7 +131,7 @@ CREATE TABLE `users` (
   `role` varchar(20) NOT NULL,
   PRIMARY KEY (`user_id`),
   UNIQUE KEY `email` (`email`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
@@ -142,4 +143,4 @@ CREATE TABLE `users` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-10-26 18:47:31
+-- Dump completed on 2026-12-03 21:35:45
