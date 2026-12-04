@@ -5,6 +5,7 @@ import com.example.docAppointment.dto.DoctorAppointment;
 import com.example.docAppointment.repository.AppointmentSlotRepo;
 import com.example.docAppointment.repository.DoctorRepo;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +23,7 @@ public class DoctorService {
 
 
     @Transactional
+    @CacheEvict(value = "availableSlots", allEntries = true)
     public void createSlot(
             int userId,
             int serviceId,
@@ -85,8 +87,16 @@ public class DoctorService {
                     "Time range must be divisible into 30-minute slots"
             );
         }
+        doctorRepo.lockDoctor(doctorId);
+        if (appointmentSlotRepo.hasOverlappingSlot(
+                doctorId, date, startTime, endTime)) {
 
-        // Split slots
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Doctor already has a slot during this time"
+            );
+        }
+            // Split slots
         LocalTime current = startTime;
 
         while (current.isBefore(endTime)) {
@@ -107,6 +117,7 @@ public class DoctorService {
 
 
     @Transactional
+    @CacheEvict(value = "availableSlots", allEntries = true)
     public void deleteSlot(int userId, int availId) {
 
         Integer doctorId = doctorRepo.findDoctorIdByUserId(userId);
@@ -127,6 +138,7 @@ public class DoctorService {
                     HttpStatus.CONFLICT,
                     "Slot cannot be deleted. It may be booked, have appointment history, or belong to another doctor."
             );
+
         }
     }
     public List<DoctorAppointment> getDoctorAppointments(int userId) {

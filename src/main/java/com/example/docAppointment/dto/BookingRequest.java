@@ -8,5 +8,5 @@ import lombok.Setter;
 public class BookingRequest {
     private int availId;
     private int serviceId;
-
+    private String description;
 }

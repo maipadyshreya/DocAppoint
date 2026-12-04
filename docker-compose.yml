@@ -17,6 +17,16 @@ services:
       timeout: 5s
       retries: 10
 
+  redis:
+     image: redis:7-alpine
+     ports:
+       - "127.0.0.1:6380:6379"
+     healthcheck:
+       test: ["CMD", "redis-cli", "ping"]
+       interval: 10s
+       timeout: 5s
+       retries: 5
+
   app:
     build: .
     ports:
@@ -26,9 +36,14 @@ services:
       SPRING_DATASOURCE_USERNAME: docapp
       SPRING_DATASOURCE_PASSWORD: docapppassword
       NOTIFICATION_URL: http://localhost:8080/mock-notifications
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
     depends_on:
       db:
         condition: service_healthy
+      redis:
+         condition: service_healthy
 
 volumes:
   mysql_data:

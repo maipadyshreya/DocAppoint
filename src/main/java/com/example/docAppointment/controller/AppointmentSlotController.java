@@ -11,6 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/slot")
@@ -70,5 +71,14 @@ public class AppointmentSlotController {
         return appointmentSlotService.searchAvailableSlots(
                 doctorId, serviceId, date, page, size
         );
+    }
+    @GetMapping("/doctors")
+    public List<Map<String, Object>> getAllDoctors() {
+        return appointmentSlotService.getAllDoctors();
+    }
+
+    @GetMapping("/services")
+    public List<Map<String, Object>> getAllServices() {
+        return appointmentSlotService.getAllServices();
     }
 }

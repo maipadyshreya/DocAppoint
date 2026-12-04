@@ -2,6 +2,7 @@ package com.example.docAppointment.service;
 
 import com.example.docAppointment.repository.AppointmentRepo;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -17,7 +18,13 @@ public class AppointmentService {
     private final BookingMetric bookingMetric;
 
     @Transactional
+    @CacheEvict(value = "availableSlots", allEntries = true)
     public int bookAppointment(int userId, int availId, int serviceId) {
+    return bookAppointment(userId, availId, serviceId, null);
+    }
+    @Transactional
+    @CacheEvict(value = "availableSlots", allEntries = true)
+    public int bookAppointment(int userId, int availId, int serviceId,String description) {
 
         if (!appointmentRepo.lockAvailableSlot(availId)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Appointment slot is not available");
@@ -28,11 +35,25 @@ public class AppointmentService {
         if (!appointmentRepo.isSlotInFuture(availId)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot book an appointment in the past");
         }
+        if (description != null) {
+            description = description.trim();
+
+            if (description.length() > 500) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Description cannot exceed 500 characters"
+                );
+            }
+
+            if (description.isEmpty()) {
+                description = null;
+            }
+        }
 
         int result;
 
         try {
-            result = appointmentRepo.bookAppointment(userId, availId, serviceId);
+            result = appointmentRepo.bookAppointment(userId, availId, serviceId, description);
         } catch (DuplicateKeyException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This appointment slot is already booked");
         }
@@ -62,6 +83,7 @@ public class AppointmentService {
 
 
     @Transactional
+    @CacheEvict(value = "availableSlots", allEntries = true)
     public void cancelAppointment(int appointmentId, int userId) {
 
         Integer availId = appointmentRepo.findCancellableSlotId(

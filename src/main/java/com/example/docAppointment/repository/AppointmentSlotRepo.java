@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Map;
 
 @Repository
 @RequiredArgsConstructor
@@ -125,7 +126,8 @@ public class AppointmentSlotRepo {
             a.appointment_date,
             a.start_time,
             a.end_time,
-            ap.status
+            ap.status,
+            ap.description
         FROM appointments ap
         JOIN availability_slots a ON ap.avail_id = a.avail_id
         JOIN doctors d ON a.dr_id = d.dr_id
@@ -144,7 +146,8 @@ public class AppointmentSlotRepo {
                         rs.getDate("appointment_date").toLocalDate(),
                         rs.getTime("start_time").toLocalTime(),
                         rs.getTime("end_time").toLocalTime(),
-                        rs.getString("status")
+                        rs.getString("status"),
+                        rs.getString("description")
                 ), userId);
     }
 
@@ -163,11 +166,14 @@ public class AppointmentSlotRepo {
             d.specialty,
             a.appointment_date,
             a.start_time,
-            a.end_time
+            a.end_time,
+            ds.price
         FROM availability_slots a
         JOIN doctors d ON a.dr_id = d.dr_id
         JOIN users u ON d.user_id = u.user_id
-        WHERE a.is_avail = TRUE
+        JOIN doctor_service ds ON a.dr_id = ds.dr_id
+                      AND a.service_id = ds.service_id
+          WHERE a.is_avail = TRUE
           AND TIMESTAMP(a.appointment_date, a.start_time) > NOW()
           AND (? IS NULL OR d.dr_id = ?)
           AND (? IS NULL OR a.appointment_date = ?)
@@ -185,9 +191,58 @@ public class AppointmentSlotRepo {
                         rs.getString("specialty"),
                         rs.getDate("appointment_date").toLocalDate(),
                         rs.getTime("start_time").toLocalTime(),
-                        rs.getTime("end_time").toLocalTime()
+                        rs.getTime("end_time").toLocalTime(),
+                        rs.getBigDecimal("price")
                 ),
                 doctorId, doctorId, date, date, serviceId, serviceId, limit, offset );
     }
+    public List<Map<String, Object>> getAllDoctors() {
+        String sql = """
+            SELECT d.dr_id AS doctorId,
+                   u.name AS doctorName,
+                   d.specialty AS specialty
+            FROM doctors d
+            JOIN users u ON d.user_id = u.user_id
+            ORDER BY u.name
+            """;
 
+        return jdbcTemplate.queryForList(sql);
+    }
+
+    public List<Map<String, Object>> getAllServices() {
+        String sql = """
+            SELECT service_id AS serviceId,
+                   service_name AS serviceName
+            FROM services
+            ORDER BY service_name
+            """;
+
+        return jdbcTemplate.queryForList(sql);
+    }
+    public boolean hasOverlappingSlot(
+            int doctorId,
+            LocalDate date,
+            LocalTime startTime,
+            LocalTime endTime
+    ) {
+        String sql = """
+        SELECT avail_id
+        FROM availability_slots
+        WHERE dr_id = ?
+          AND appointment_date = ?
+          AND start_time < ?
+          AND end_time > ?
+        LIMIT 1
+        FOR UPDATE
+        """;
+
+        return !jdbcTemplate.queryForList(
+                sql,
+                Integer.class,
+                doctorId,
+                date,
+                endTime,
+                startTime
+        ).isEmpty();
+    }
 }

@@ -173,6 +173,7 @@
                         <th>ID</th>
                         <th id="personHeading">Doctor / Patient</th>
                         <th>Service</th>
+                        <th>Reason for Visit</th>
                         <th>Date</th>
                         <th>Time</th>
                         <th>Status</th>
@@ -363,7 +364,7 @@ async function deleteDoctorSlot(availId) {
             if (appointments.length === 0) {
                 const row = document.createElement("tr");
                 const cell = addCell(row, "No appointments found.");
-                cell.colSpan = 7;
+                cell.colSpan = 8;
                 rows.appendChild(row);
                 return;
             }
@@ -381,6 +382,7 @@ async function deleteDoctorSlot(availId) {
                 );
 
                 addCell(row, appointment.serviceName);
+               addCell(row, appointment.description || "Not provided");
                 addCell(row, appointment.appointmentDate);
 
                 addCell(
@@ -398,9 +400,11 @@ async function deleteDoctorSlot(availId) {
                 row.appendChild(statusCell);
 
                 const actionCell = document.createElement("td");
-
+const appointmentStart = new Date(
+    appointment.appointmentDate + "T" + appointment.startTime
+);
                 if (currentRole === "Patient" &&
-                    appointment.status === "SCHEDULED") {
+                    appointment.status === "SCHEDULED" &&  appointmentStart > new Date()) {
 
                     const button = document.createElement("button");
                     button.className = "btn btn-danger btn-sm";

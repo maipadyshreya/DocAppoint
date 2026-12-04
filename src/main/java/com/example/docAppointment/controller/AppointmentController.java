@@ -33,7 +33,8 @@ public class AppointmentController {
         appointmentService.bookAppointment(
                 userId,
                 request.getAvailId(),
-                request.getServiceId()
+                request.getServiceId(),
+                request.getDescription()
         );
 
         return "Appointment booked successfully";

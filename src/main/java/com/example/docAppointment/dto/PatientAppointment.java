@@ -19,4 +19,5 @@ public class PatientAppointment {
     private LocalTime startTime;
     private LocalTime endTime;
     private String status;
+    private String description;
 }

@@ -41,7 +41,7 @@ class AppointmentServiceTest {
         when(appointmentRepo.isSlotInFuture(availId))
                 .thenReturn(true);
 
-        when(appointmentRepo.bookAppointment(userId, availId, serviceId))
+        when(appointmentRepo.bookAppointment(userId, availId, serviceId,null))
                 .thenReturn(1);
 
         int result = appointmentService.bookAppointment(

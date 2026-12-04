@@ -233,4 +233,90 @@ class DoctorServiceTest {
 
         verifyNoInteractions(appointmentSlotRepo);
     }
+    @Test
+    void rejectDuplicateSlot() {
+        when(doctorRepo.findDoctorIdByUserId(2))
+                .thenReturn(1);
+
+        when(doctorRepo.doctorOffersService(1, 1))
+                .thenReturn(true);
+
+        when(appointmentSlotRepo.hasOverlappingSlot(
+                1, futureDate,
+                LocalTime.of(9, 0),
+                LocalTime.of(9, 30)))
+                .thenReturn(true);
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> doctorService.createSlot(
+                        2, 1, futureDate,
+                        LocalTime.of(9, 0),
+                        LocalTime.of(9, 30))
+        );
+
+        assertEquals(HttpStatus.CONFLICT,
+                exception.getStatusCode());
+
+        verify(doctorRepo).lockDoctor(1);
+
+        verify(appointmentSlotRepo, never()).createSlot(
+                anyInt(), anyInt(), any(), any(), any());
+    }
+    @Test
+    void rejectOverlappingSlotForDifferentService() {
+        when(doctorRepo.findDoctorIdByUserId(2))
+                .thenReturn(1);
+
+        when(doctorRepo.doctorOffersService(1, 2))
+                .thenReturn(true);
+
+        when(appointmentSlotRepo.hasOverlappingSlot(
+                1, futureDate,
+                LocalTime.of(9, 15),
+                LocalTime.of(9, 45)))
+                .thenReturn(true);
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> doctorService.createSlot(
+                        2, 2, futureDate,
+                        LocalTime.of(9, 15),
+                        LocalTime.of(9, 45))
+        );
+
+        assertEquals(HttpStatus.CONFLICT,
+                exception.getStatusCode());
+
+        verify(appointmentSlotRepo, never()).createSlot(
+                anyInt(), anyInt(), any(), any(), any());
+    }
+    @Test
+    void allowNonOverlappingSlot() {
+        when(doctorRepo.findDoctorIdByUserId(2))
+                .thenReturn(1);
+
+        when(doctorRepo.doctorOffersService(1, 1))
+                .thenReturn(true);
+
+        when(appointmentSlotRepo.hasOverlappingSlot(
+                1, futureDate,
+                LocalTime.of(9, 30),
+                LocalTime.of(10, 0)))
+                .thenReturn(false);
+
+        doctorService.createSlot(
+                2, 1, futureDate,
+                LocalTime.of(9, 30),
+                LocalTime.of(10, 0)
+        );
+
+        verify(doctorRepo).lockDoctor(1);
+
+        verify(appointmentSlotRepo).createSlot(
+                1, 1, futureDate,
+                LocalTime.of(9, 30),
+                LocalTime.of(10, 0)
+        );
+    }
 }

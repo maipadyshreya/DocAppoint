@@ -35,7 +35,8 @@ public class DoctorRepo {
             a.appointment_date,
             a.start_time,
             a.end_time,
-            ap.status
+            ap.status,
+            ap.description
         FROM appointments ap
         JOIN users u ON ap.user_id = u.user_id
         JOIN services s ON ap.service_id = s.service_id
@@ -52,8 +53,8 @@ public class DoctorRepo {
                         rs.getDate("appointment_date").toLocalDate(),
                         rs.getTime("start_time").toLocalTime(),
                         rs.getTime("end_time").toLocalTime(),
-                        rs.getString("status")
-                ), doctorId);
+                        rs.getString("status"),
+                        rs.getString("description")), doctorId);
     }
     public boolean doctorOffersService(int doctorId, int serviceId) {
         String sql = """
@@ -71,5 +72,19 @@ public class DoctorRepo {
         );
 
         return count != null && count > 0;
+    }
+    public void lockDoctor(int doctorId) {
+        String sql = """
+        SELECT dr_id
+        FROM doctors
+        WHERE dr_id = ?
+        FOR UPDATE
+        """;
+
+        jdbcTemplate.queryForObject(
+                sql,
+                Integer.class,
+                doctorId
+        );
     }
 }

@@ -14,11 +14,14 @@ import java.sql.Statement;
 public class AppointmentRepo {
     private final JdbcTemplate jdbcTemplate;
 
-
     public int bookAppointment(int userId, int availId, int serviceId) {
+        return bookAppointment(userId, availId, serviceId, null);
+    }
+
+    public int bookAppointment(int userId, int availId, int serviceId, String description) {
         String sql = """
-        INSERT INTO appointments (user_id, avail_id, service_id)
-        VALUES (?, ?, ?)
+        INSERT INTO appointments (user_id, avail_id, service_id,description)
+        VALUES (?, ?, ?,?)
         """;
 
         KeyHolder keyHolder = new GeneratedKeyHolder();
@@ -32,6 +35,7 @@ public class AppointmentRepo {
             ps.setInt(1, userId);
             ps.setInt(2, availId);
             ps.setInt(3, serviceId);
+            ps.setString(4, description);
 
             return ps;
         }, keyHolder);
@@ -110,19 +114,20 @@ public class AppointmentRepo {
         return count != null && count > 0;
     }
 
+
     public int cancelAppointment(int appointmentId, int userId) {
         String sql = """
-        UPDATE appointments
-        SET status = 'CANCELLED'
-        WHERE appointment_id = ?
-          AND user_id = ?
-          AND status = 'SCHEDULED'
+        UPDATE appointments ap
+        JOIN availability_slots a ON ap.avail_id = a.avail_id
+        SET ap.status = 'CANCELLED'
+        WHERE ap.appointment_id = ?
+          AND ap.user_id = ?
+          AND ap.status = 'SCHEDULED'
+          AND TIMESTAMP(a.appointment_date, a.start_time) > NOW()
         """;
 
         return jdbcTemplate.update(sql, appointmentId, userId);
     }
-
-
 
     public Integer findCancellableSlotId(int appointmentId, int userId) {
         String sql = """
@@ -139,6 +144,17 @@ public class AppointmentRepo {
                 appointmentId,
                 userId
         );
+    }
+    public int completeEndedAppointments() {
+        String sql = """
+        UPDATE appointments ap
+        JOIN availability_slots a ON ap.avail_id = a.avail_id
+        SET ap.status = 'COMPLETED'
+        WHERE ap.status = 'SCHEDULED'
+          AND TIMESTAMP(a.appointment_date, a.end_time) <= NOW()
+        """;
+
+        return jdbcTemplate.update(sql);
     }
 
     public int reopenFutureSlot(int availId) {

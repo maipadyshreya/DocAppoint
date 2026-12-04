@@ -3,15 +3,15 @@ package com.example.docAppointment.service;
 import com.example.docAppointment.dto.AppointmentSlot;
 import com.example.docAppointment.dto.PatientAppointment;
 import com.example.docAppointment.repository.AppointmentSlotRepo;
-
 import lombok.RequiredArgsConstructor;
-
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -19,6 +19,7 @@ public class AppointmentSlotService {
 
     private final AppointmentSlotRepo appointmentSlotRepo;
 
+    @Cacheable("availableSlots")
 
     public List<AppointmentSlot> getAvailableByDoctor(int doctorId) {
         return appointmentSlotRepo.findAvailableByDoctor(doctorId);
@@ -34,7 +35,7 @@ public class AppointmentSlotService {
         return appointmentSlotRepo.findPatientAppointments(userId);
     }
 
-
+    @Cacheable("availableSlots")
     public List<AppointmentSlot> searchAvailableSlots(
             Integer doctorId,
             Integer serviceId,
@@ -71,5 +72,13 @@ public class AppointmentSlotService {
                 size,
                 offset
         );
+
+    }
+    public List<Map<String, Object>> getAllDoctors() {
+        return appointmentSlotRepo.getAllDoctors();
+    }
+
+    public List<Map<String, Object>> getAllServices() {
+        return appointmentSlotRepo.getAllServices();
     }
 }

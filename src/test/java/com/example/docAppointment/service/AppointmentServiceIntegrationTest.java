@@ -71,9 +71,32 @@ class AppointmentServiceIntegrationTest {
 
         int availId = keyHolder.getKey().intValue();
 
+        String description = "Routine health checkup";
         // Book while the notification endpoint is unavailable.
         int appointmentId = appointmentService.bookAppointment(
-                userId, availId, serviceId
+                userId, availId, serviceId, description
+        );
+// Verify the generated ID belongs to the newly booked slot.
+        Integer actualAppointmentId = jdbcTemplate.queryForObject(
+                """
+                SELECT appointment_id
+                FROM appointments
+                WHERE avail_id = ?
+                  AND user_id = ?
+                  AND service_id = ?
+                """,
+                Integer.class,
+                availId,
+                userId,
+                serviceId
+        );
+
+        assertNotNull(actualAppointmentId);
+
+        assertEquals(
+                actualAppointmentId.intValue(),
+                appointmentId,
+                "Returned ID must match the newly created appointment"
         );
 
         // Verify the booking was saved in MySQL.
@@ -88,6 +111,17 @@ class AppointmentServiceIntegrationTest {
         );
 
         assertEquals("SCHEDULED", status);
+        String savedDescription = jdbcTemplate.queryForObject(
+                """
+                SELECT description
+                FROM appointments
+                WHERE appointment_id = ?
+                """,
+                String.class,
+                appointmentId
+        );
+
+        assertEquals(description, savedDescription);
 
         // Verify the slot was marked unavailable.
         Boolean available = jdbcTemplate.queryForObject(
@@ -102,4 +136,5 @@ class AppointmentServiceIntegrationTest {
 
         assertEquals(Boolean.FALSE, available);
     }
+
 }

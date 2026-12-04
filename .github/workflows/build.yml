@@ -46,5 +46,6 @@ jobs:
           SPRING_DATASOURCE_URL: jdbc:mysql://localhost:3306/doctor_appointment
           SPRING_DATASOURCE_USERNAME: root
           SPRING_DATASOURCE_PASSWORD: rootpassword
-
+          SPRING_DATA_REDIS_HOST: localhost
+          SPRING_DATA_REDIS_PORT: 6379
 
