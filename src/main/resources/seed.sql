@@ -16,123 +16,64 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 --
--- Table structure for table `appointments`
+-- Dumping data for table `appointments`
 --
 
-DROP TABLE IF EXISTS `appointments`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `appointments` (
-  `appointment_id` int NOT NULL AUTO_INCREMENT,
-  `user_id` int NOT NULL,
-  `avail_id` int NOT NULL,
-  `service_id` int NOT NULL,
-  `status` varchar(30) NOT NULL DEFAULT 'SCHEDULED',
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `active_slot_id` int GENERATED ALWAYS AS ((case when (`status` in (_utf8mb4'SCHEDULED',_utf8mb4'BOOKED')) then `avail_id` else NULL end)) STORED,
-  `description` varchar(500) DEFAULT NULL,
-  PRIMARY KEY (`appointment_id`),
-  UNIQUE KEY `uq_active_appointment_slot` (`active_slot_id`),
-  KEY `fk_appointment_user` (`user_id`),
-  KEY `fk_appointment_service` (`service_id`),
-  KEY `idx_appointments_avail_id` (`avail_id`),
-  CONSTRAINT `fk_appointment_service` FOREIGN KEY (`service_id`) REFERENCES `services` (`service_id`),
-  CONSTRAINT `fk_appointment_slot` FOREIGN KEY (`avail_id`) REFERENCES `availability_slots` (`avail_id`),
-  CONSTRAINT `fk_appointment_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=41 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
+LOCK TABLES `appointments` WRITE;
+/*!40000 ALTER TABLE `appointments` DISABLE KEYS */;
+INSERT INTO `appointments` (`appointment_id`, `user_id`, `avail_id`, `service_id`, `status`, `created_at`, `description`) VALUES (1,1,1,1,'COMPLETED','2026-09-25 07:35:04',NULL),(2,1,3,1,'CANCELLED','2026-10-08 18:48:54',NULL),(3,1,4,1,'CANCELLED','2026-10-08 20:34:57',NULL),(4,1,4,1,'CANCELLED','2026-10-08 20:40:14',NULL),(5,1,7,1,'CANCELLED','2026-10-10 01:15:08',NULL),(6,1,7,1,'COMPLETED','2026-10-10 01:15:44',NULL),(10,1,12,1,'COMPLETED','2026-10-27 20:28:39',NULL),(11,1,13,1,'COMPLETED','2026-10-28 01:58:31',NULL),(13,1,15,1,'COMPLETED','2026-10-28 02:03:31',NULL),(14,1,16,1,'COMPLETED','2026-10-28 04:38:43',NULL),(15,4,17,1,'CANCELLED','2026-11-20 05:35:49',NULL),(16,4,21,1,'COMPLETED','2026-11-20 06:38:51',NULL),(17,2,18,1,'CANCELLED','2026-11-22 05:12:31',NULL),(18,1,23,3,'CANCELLED','2026-12-02 10:58:43',NULL),(20,1,25,1,'SCHEDULED','2026-12-02 11:11:17',NULL),(21,1,22,3,'CANCELLED','2026-12-02 13:19:43',NULL),(22,1,23,3,'CANCELLED','2026-12-02 13:20:24',NULL),(23,1,26,1,'SCHEDULED','2026-12-02 19:08:02',NULL),(24,1,27,1,'SCHEDULED','2026-12-02 19:08:09',NULL),(25,1,29,1,'SCHEDULED','2026-12-02 19:10:37',NULL),(26,1,42,2,'COMPLETED','2026-12-02 19:26:55',NULL),(27,1,28,1,'SCHEDULED','2026-12-03 20:40:12',NULL),(29,1,55,1,'SCHEDULED','2026-12-03 20:42:17',NULL),(31,1,57,1,'SCHEDULED','2026-12-04 03:41:38','Routine health checkup'),(33,1,59,1,'SCHEDULED','2026-12-04 03:43:54','Routine health checkup'),(35,1,61,1,'SCHEDULED','2026-12-04 04:06:56','Routine health checkup'),(36,1,62,1,'SCHEDULED','2026-12-04 04:35:00','Routine health checkup'),(38,1,64,1,'SCHEDULED','2026-12-04 04:35:53','Routine health checkup'),(39,1,30,1,'SCHEDULED','2026-12-04 04:45:26',NULL),(40,1,31,1,'CANCELLED','2026-12-04 04:54:08',NULL),(41,1,31,1,'CANCELLED','2026-12-04 06:15:59','test'),(42,1,65,1,'CANCELLED','2026-12-04 06:31:34',NULL);
+/*!40000 ALTER TABLE `appointments` ENABLE KEYS */;
+UNLOCK TABLES;
 
 --
--- Table structure for table `availability_slots`
+-- Dumping data for table `availability_slots`
 --
 
-DROP TABLE IF EXISTS `availability_slots`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `availability_slots` (
-  `avail_id` int NOT NULL AUTO_INCREMENT,
-  `dr_id` int NOT NULL,
-  `start_time` time NOT NULL,
-  `end_time` time NOT NULL,
-  `is_avail` tinyint(1) NOT NULL DEFAULT '1',
-  `appointment_date` date NOT NULL,
-  `service_id` int DEFAULT NULL,
-  PRIMARY KEY (`avail_id`),
-  KEY `fk_slot_doctor` (`dr_id`),
-  KEY `fk_availability_service` (`service_id`),
-  CONSTRAINT `fk_availability_service` FOREIGN KEY (`service_id`) REFERENCES `services` (`service_id`),
-  CONSTRAINT `fk_slot_doctor` FOREIGN KEY (`dr_id`) REFERENCES `doctors` (`dr_id`),
-  CONSTRAINT `chk_slot_time` CHECK ((`end_time` > `start_time`))
-) ENGINE=InnoDB AUTO_INCREMENT=65 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
+LOCK TABLES `availability_slots` WRITE;
+/*!40000 ALTER TABLE `availability_slots` DISABLE KEYS */;
+INSERT INTO `availability_slots` VALUES (1,1,'09:00:00','09:30:00',0,'2026-09-24',1),(2,1,'10:00:00','10:30:00',1,'2026-09-24',1),(3,1,'09:00:00','09:30:00',0,'2026-10-20',1),(4,1,'10:00:00','10:30:00',1,'2026-10-20',1),(6,1,'09:00:00','09:30:00',1,'2026-10-26',1),(7,1,'09:00:00','09:30:00',0,'2026-10-27',1),(12,1,'10:00:00','10:30:00',0,'2026-11-03',1),(13,1,'10:00:00','10:30:00',0,'2026-11-03',1),(15,1,'10:00:00','10:30:00',0,'2026-11-03',1),(16,1,'10:00:00','10:30:00',0,'2026-11-03',1),(17,1,'10:00:00','10:30:00',1,'2026-11-21',1),(18,1,'10:00:00','10:30:00',1,'2026-11-25',1),(19,1,'10:00:00','10:30:00',1,'2026-11-20',1),(20,1,'10:00:00','10:30:00',1,'2026-11-20',1),(21,1,'10:00:00','10:30:00',0,'2026-11-20',1),(22,1,'15:00:00','15:30:00',1,'2026-12-24',3),(23,1,'15:30:00','16:00:00',1,'2026-12-24',3),(25,1,'10:00:00','10:30:00',0,'2026-12-09',1),(26,1,'03:00:00','03:30:00',0,'2026-12-23',1),(27,1,'03:30:00','04:00:00',0,'2026-12-23',1),(28,1,'04:00:00','04:30:00',0,'2026-12-23',1),(29,1,'04:30:00','05:00:00',0,'2026-12-23',1),(30,1,'05:00:00','05:30:00',0,'2026-12-23',1),(31,1,'05:30:00','06:00:00',1,'2026-12-23',1),(32,1,'06:00:00','06:30:00',1,'2026-12-23',1),(33,1,'06:30:00','07:00:00',1,'2026-12-23',1),(34,1,'07:00:00','07:30:00',1,'2026-12-23',1),(35,1,'07:30:00','08:00:00',1,'2026-12-23',1),(36,1,'08:00:00','08:30:00',1,'2026-12-23',1),(37,1,'08:30:00','09:00:00',1,'2026-12-23',1),(38,1,'09:00:00','09:30:00',1,'2026-12-23',1),(39,1,'09:30:00','10:00:00',1,'2026-12-23',1),(40,1,'10:00:00','10:30:00',1,'2026-12-23',1),(41,1,'10:30:00','11:00:00',1,'2026-12-23',1),(42,1,'05:30:00','06:00:00',0,'2026-12-03',2),(43,1,'06:00:00','06:30:00',1,'2026-12-03',2),(44,1,'06:30:00','07:00:00',1,'2026-12-03',2),(45,1,'07:00:00','07:30:00',1,'2026-12-03',2),(46,1,'07:30:00','08:00:00',1,'2026-12-03',2),(47,1,'08:00:00','08:30:00',1,'2026-12-03',2),(48,1,'08:30:00','09:00:00',1,'2026-12-03',2),(49,1,'09:00:00','09:30:00',1,'2026-12-03',2),(50,1,'09:30:00','10:00:00',1,'2026-12-03',2),(51,1,'10:00:00','10:30:00',1,'2026-12-03',2),(52,1,'10:30:00','11:00:00',1,'2026-12-03',2),(53,1,'11:00:00','11:30:00',1,'2026-12-03',2),(55,1,'10:00:00','10:30:00',0,'2026-12-10',1),(57,1,'10:00:00','10:30:00',0,'2026-12-10',1),(59,1,'10:00:00','10:30:00',0,'2026-12-10',1),(61,1,'10:00:00','10:30:00',0,'2026-12-10',1),(62,1,'10:00:00','10:30:00',0,'2026-12-10',1),(64,1,'10:00:00','10:30:00',0,'2026-12-10',1),(65,1,'07:00:00','07:30:00',1,'2026-12-04',1),(66,1,'07:30:00','08:00:00',1,'2026-12-04',1),(67,1,'08:00:00','08:30:00',1,'2026-12-04',1),(68,1,'08:30:00','09:00:00',1,'2026-12-04',1);
+/*!40000 ALTER TABLE `availability_slots` ENABLE KEYS */;
+UNLOCK TABLES;
 
 --
--- Table structure for table `doctor_service`
+-- Dumping data for table `doctor_service`
 --
 
-DROP TABLE IF EXISTS `doctor_service`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `doctor_service` (
-  `dr_id` int NOT NULL,
-  `service_id` int NOT NULL,
-  `price` decimal(10,2) NOT NULL,
-  PRIMARY KEY (`dr_id`,`service_id`),
-  KEY `fk_ds_service` (`service_id`),
-  CONSTRAINT `fk_ds_doctor` FOREIGN KEY (`dr_id`) REFERENCES `doctors` (`dr_id`),
-  CONSTRAINT `fk_ds_service` FOREIGN KEY (`service_id`) REFERENCES `services` (`service_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
+LOCK TABLES `doctor_service` WRITE;
+/*!40000 ALTER TABLE `doctor_service` DISABLE KEYS */;
+INSERT INTO `doctor_service` VALUES (1,1,100.00),(1,2,80.00),(1,3,120.00);
+/*!40000 ALTER TABLE `doctor_service` ENABLE KEYS */;
+UNLOCK TABLES;
 
 --
--- Table structure for table `doctors`
+-- Dumping data for table `doctors`
 --
 
-DROP TABLE IF EXISTS `doctors`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `doctors` (
-  `dr_id` int NOT NULL AUTO_INCREMENT,
-  `user_id` int NOT NULL,
-  `specialty` varchar(100) NOT NULL,
-  PRIMARY KEY (`dr_id`),
-  UNIQUE KEY `user_id` (`user_id`),
-  CONSTRAINT `fk_doctor_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
+LOCK TABLES `doctors` WRITE;
+/*!40000 ALTER TABLE `doctors` DISABLE KEYS */;
+INSERT INTO `doctors` VALUES (1,2,'Family Medicine');
+/*!40000 ALTER TABLE `doctors` ENABLE KEYS */;
+UNLOCK TABLES;
 
 --
--- Table structure for table `services`
+-- Dumping data for table `services`
 --
 
-DROP TABLE IF EXISTS `services`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `services` (
-  `service_id` int NOT NULL AUTO_INCREMENT,
-  `service_name` varchar(100) NOT NULL,
-  `description` varchar(500) DEFAULT NULL,
-  PRIMARY KEY (`service_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
+LOCK TABLES `services` WRITE;
+/*!40000 ALTER TABLE `services` DISABLE KEYS */;
+INSERT INTO `services` VALUES (1,'General Checkup','Annual health examination'),(2,'Follow-up Visit','Follow-up appointment after diagnosis and treatment'),(3,'Consultation','General medical consultation');
+/*!40000 ALTER TABLE `services` ENABLE KEYS */;
+UNLOCK TABLES;
 
 --
--- Table structure for table `users`
+-- Dumping data for table `users`
 --
 
-DROP TABLE IF EXISTS `users`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `users` (
-  `user_id` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(100) NOT NULL,
-  `email` varchar(255) NOT NULL,
-  `password` varchar(255) NOT NULL,
-  `role` varchar(20) NOT NULL,
-  PRIMARY KEY (`user_id`),
-  UNIQUE KEY `email` (`email`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
+LOCK TABLES `users` WRITE;
+/*!40000 ALTER TABLE `users` DISABLE KEYS */;
+INSERT INTO `users` VALUES (1,'John ','john@gmail.com','$2a$10$9VbzU9/j7PnqxH54.TW.OuvD3tWs47yGmfB/t3mjDOSkvavaKPYVG','Patient'),(2,'Emma','emma@gmail.com','$2a$10$m75597wHJ8gXyGQwTjbdse8Z3lEosqh4y4Rg9IYrxzIJ86HflL0km','Doctor'),(3,'Susan','susan@gmail.com','$2y$10$0BsjOoQ9xbggn8zswbva2eWQ7e9n7FGetNmxEtNSKTB8MfFyzvHp.','Patient'),(4,'Test','testpatient@example.com','$2a$10$pp6PQ4WLyWj1wnymOF5gROhSJ1m7fjBx0sFKSNReQjULUyBbJRVwC','Patient');
+/*!40000 ALTER TABLE `users` ENABLE KEYS */;
+UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -143,4 +84,4 @@ CREATE TABLE `users` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-03 21:43:59
+-- Dump completed on 2026-12-03 23:49:54
