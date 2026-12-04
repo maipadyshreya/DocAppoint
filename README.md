@@ -29,8 +29,6 @@ docker compose up -d redis
 Click run and access through http://localhost:8080
 
 ##Running with Docker
-
-# Test endpoints:
 export GEMINI_API_KEY="gemini_api_key"
 Build and start containers:
 docker compose up -d --build
@@ -38,6 +36,7 @@ Check container status:
 docker compose ps
 Stop containers:
 docker compose down
+
 ##Testing
 To run all tests:
 ./mvnw test
