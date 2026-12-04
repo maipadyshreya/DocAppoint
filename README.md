@@ -1,32 +1,43 @@
+#Project Overview
+This is  doctor appoitnment booking system developed using Java SpringBoot and MySql. Patients can book cancel and view appointments . Doctors can list their available appointments. Patients can additionally interact with AI assistant.
+
 # Requirements
 1. Java 21
 2. MySql
 3. Intellij,IDE to run the application
-   
-# Run application 
+
+# Run application
 1. Clone the repository
 2. Open the project in Intellij
-   
+
 ## Database setup
 1. Start MySql
 2. Create a database named doctor_appointment
 3. The project already has schema.sql and seed.sql which will load the files when running SpringBoot
 
-## Connect MySql
-1. Create file under src/main/resources named application.properties
-2. 
-spring.datasource.url=jdbc:mysql://localhost:3306/doctor_appointment
-spring.datasource.username=root
-spring.datasource.password= MYSQLPASSWORD
+## Configure the Environment variables
+Run -> Edit Configurations -> DocAppointmentApplication -> Environment variables
+Configure the  SPRING_DATASOURCE_USERNAME = "MysQL username,usually root"
+SPRING_DATASOURCE_PASSWORD = "local MySQL password"
+GEMINI_API_KEY ="gemini api key"
 
-spring.sql.init.mode=always
-spring.sql.init.schema-locations=classpath:schema.sql
-spring.sql.init.data-locations=classpath:seed.sql
-* Note: *  replace MYSQLPASSWORD with your password
+##Start Redis
+Run in the project directory
+docker compose up -d redis
 
-3. Open DocAppointment application
-4. Then click run 
+##Run the application
+Click run and access through http://localhost:8080
+
+##Running with Docker
 
 # Test endpoints:
-1. View available slots for a certain doctor : http://localhost:8080/doctor/1
-2.View appointment for a user : http://localhost:8080/user/1   
+export GEMINI_API_KEY="gemini_api_key"
+Build and start containers:
+docker compose up -d --build
+Check container status:
+docker compose ps
+Stop containers:
+docker compose down
+##Testing
+To run all tests:
+./mvnw test
